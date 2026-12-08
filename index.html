@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Benjamin Baufreton</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #faf6eb;
+      --red: #ff3b00;
+      --ink: #1b1b18;
+      --max-w: 1240px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Navigation flottante discrète */
+    .quick-nav {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(250, 246, 235, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(27, 27, 24, 0.12);
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .quick-nav a:hover {
+      background: var(--red);
+      color: var(--cream);
+    }
+
+    /* SLIDE 01 : Hero plein écran avec texte superposé */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: hidden;
+      background: #2f5d34;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+    }
+
+    .hero-title-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1360px;
+      padding: clamp(1.2rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem) 0;
+      text-align: center;
+    }
+
+    .hero-main-title {
+      font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+      font-size: clamp(4.2rem, 16.5vw, 15.5rem);
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--cream);
+      user-select: none;
+    }
+
+    .hero-script-name {
+      font-family: "Pacifico", "Brush Script MT", cursive;
+      font-size: clamp(1.6rem, 5.2vw, 4.7rem);
+      color: var(--red);
+      line-height: 1;
+      margin-top: clamp(-1.3rem, -3.6vw, -3.4rem);
+      position: relative;
+      z-index: 3;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+      pointer-events: none;
+    }
+
+    /* Sections de marque (Vidéos verticales — 3 vidéos par slide) */
+    .brand-section {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+    }
+
+    .brand-title {
+      font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+      font-size: clamp(3.4rem, 10.5vw, 8.2rem);
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: clamp(1.5rem, 3.5vw, 2.6rem);
+    }
+
+    .brand-slides-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(2rem, 4.5vw, 3.5rem);
+    }
+
+    .slide-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(1.25rem, 3.5vw, 3.2rem);
+      align-items: start;
+    }
+
+    .video-tile {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 15;
+      background: #1a1a17;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .video-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.12);
+      transition: opacity 0.2s ease, background 0.2s ease;
+      pointer-events: none;
+    }
+
+    .video-tile.playing .play-overlay {
+      opacity: 0;
+    }
+
+    .play-circle {
+      width: clamp(54px, 6vw, 76px);
+      height: clamp(54px, 6vw, 76px);
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .play-triangle {
+      width: 0;
+      height: 0;
+      margin-left: 5px;
+      border-style: solid;
+      border-width: clamp(10px, 1.3vw, 15px) 0 clamp(10px, 1.3vw, 15px) clamp(18px, 2.2vw, 26px);
+      border-color: transparent transparent transparent rgba(255, 255, 255, 0.95);
+    }
+
+    /* Section PHOTOS : planches déjà composées bord-à-bord */
+    .photos-section {
+      width: 100%;
+      padding-top: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .photo-collage-slide {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #141412;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .photo-collage-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Lightbox photo */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 100;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      object-fit: contain;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 2rem clamp(1.25rem, 4vw, 3rem) 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--ink);
+      border-top: 1px solid rgba(27, 27, 24, 0.12);
+    }
+
+    footer a {
+      color: var(--red);
+      text-decoration: none;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 780px) {
+      .slide-trio {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+      }
+      .quick-nav {
+        top: auto;
+        bottom: 12px;
+        right: 12px;
+        left: 12px;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <nav class="quick-nav" aria-label="Navigation">
+    <a href="#top">Accueil</a>
+    <a href="#fermob">Fermob</a>
+    <a href="#linvosges">Linvosges</a>
+    <a href="#atmosphera">Atmosphera</a>
+    <a href="#besson">Besson</a>
+    <a href="#photos">Photos</a>
+  </nav>
+
+  <!-- SLIDE 01 : HERO -->
+  <header class="hero">
+    <img class="hero-bg" src="photos/hero-cheval.jpg" alt="Paysage avec cheval blanc" />
+    <div class="hero-title-wrap">
+      <h1 class="hero-main-title">PORTFOLIO</h1>
+      <p class="hero-script-name">Benjamin Baufreton</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- FERMOB (3 vidéos par slide) -->
+    <section class="brand-section" id="fermob">
+      <h2 class="brand-title">FERMOB</h2>
+      <div class="brand-slides-stack">
+        <div class="slide-trio">
+          <div class="video-tile">
+            <video src="videos/Fermob/slide-1-video-1.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Fermob/slide-1-video-2.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Fermob/slide-1-video-3.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+        </div>
+        <div class="slide-trio">
+          <div class="video-tile">
+            <video src="videos/Fermob/slide-2-video-1.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Fermob/slide-2-video-2.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Fermob/slide-2-video-3.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LINVOSGES (3 vidéos par slide) -->
+    <section class="brand-section" id="linvosges">
+      <h2 class="brand-title">LINVOSGES</h2>
+      <div class="brand-slides-stack">
+        <div class="slide-trio">
+          <div class="video-tile">
+            <video src="videos/Linvosges/slide-1-video-1.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Linvosges/slide-1-video-2.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Linvosges/slide-1-video-3.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+        </div>
+        <div class="slide-trio">
+          <div class="video-tile">
+            <video src="videos/Linvosges/slide-2-video-1.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Linvosges/slide-2-video-2.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Linvosges/slide-2-video-3.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATMOSPHERA (3 vidéos par slide) -->
+    <section class="brand-section" id="atmosphera">
+      <h2 class="brand-title">ATMOSPHERA</h2>
+      <div class="brand-slides-stack">
+        <div class="slide-trio">
+          <div class="video-tile">
+            <video src="videos/Atmosphera/slide-1-video-1.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Atmosphera/slide-1-video-2.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Atmosphera/slide-1-video-3.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+        </div>
+        <div class="slide-trio">
+          <div class="video-tile">
+            <video src="videos/Atmosphera/slide-2-video-1.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Atmosphera/slide-2-video-2.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Atmosphera/slide-2-video-3.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BESSON CHAUSSURES (3 vidéos par slide) -->
+    <section class="brand-section" id="besson">
+      <h2 class="brand-title">BESSON CHAUSSURES</h2>
+      <div class="brand-slides-stack">
+        <div class="slide-trio">
+          <div class="video-tile">
+            <video src="videos/Besson/slide-1-video-1.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Besson/slide-1-video-2.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+          <div class="video-tile">
+            <video src="videos/Besson/slide-1-video-3.mp4" playsinline preload="metadata"></video>
+            <div class="play-overlay"><span class="play-circle"><span class="play-triangle"></span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHOTOS (Planches collages déjà composées sur une seule image par slide) -->
+    <section class="photos-section" id="photos">
+      <div class="photo-collage-slide">
+        <img src="photos/slide photo 1 + photos orange.jpg" alt="Photos — Slide 1" loading="lazy" />
+      </div>
+      <div class="photo-collage-slide">
+        <img src="photos/slide photo 2.jpg" alt="Photos — Slide 2" loading="lazy" />
+      </div>
+      <div class="photo-collage-slide">
+        <img src="photos/slide photo 3.jpg" alt="Photos — Slide 3" loading="lazy" />
+      </div>
+      <div class="photo-collage-slide">
+        <img src="photos/slide photo 4.jpg" alt="Photos — Slide 4" loading="lazy" />
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Benjamin Baufreton</span>
+    <a href="#top">Haut de page ↑</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu photo">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Fermer">×</button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    // Lecture/pause au clic sur les vignettes vidéo verticales
+    document.querySelectorAll(".video-tile").forEach((tile) => {
+      const video = tile.querySelector("video");
+      tile.addEventListener("click", () => {
+        if (video.paused) {
+          document.querySelectorAll(".video-tile video").forEach((other) => {
+            if (other !== video) {
+              other.pause();
+              other.closest(".video-tile").classList.remove("playing");
+            }
+          });
+          video.play();
+          tile.classList.add("playing");
+        } else {
+          video.pause();
+          tile.classList.remove("playing");
+        }
+      });
+
+      video.addEventListener("ended", () => {
+        tile.classList.remove("playing");
+      });
+    });
+
+    // Agrandissement de chaque planche photo au clic
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    document.querySelectorAll(".photo-collage-slide img").forEach((img) => {
+      img.addEventListener("click", () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add("open");
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightboxImg.src = "";
+    }
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLightbox();
+    });
+  </script>
+</body>
+</html>
